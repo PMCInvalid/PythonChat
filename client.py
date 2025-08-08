@@ -8,28 +8,37 @@ import time
 from tqdm import tqdm
 import os
 
+stop_event = threading.Event()
+
 def receive_messages(sock):
-    while True:
+    while not stop_event.is_set():
         try:
             message = sock.recv(1024).decode()
             if not message:
-                print("Соединение с сервером потеряно.")
+                print_formatted_text("Соединение с сервером потеряно.")
+                stop_event.set()
                 break
             print_formatted_text(message.rstrip())
         except:
-            print("\nОшибка при получении данных.")
+            print_formatted_text("Ошибка при получении данных.")
+            stop_event.set()
             break
 
 def send_messages(sock, username):
     session = PromptSession()
     with patch_stdout():
-        while True:
+        while not stop_event.is_set():
             try:
                 message = session.prompt(f"[{username}]: ")
-                formatted = f"[{username}]: {message}"
-                sock.sendall(formatted.encode())
+                if message.strip().lower() == "/exit":
+                    sock.sendall(f"[{username}] покинул чат".encode())
+                    stop_event.set()
+                    sock.close()
+                    break
+                sock.sendall(message.encode())
             except:
-                print("\nОшибка при отправке данных.")
+                print_formatted_text("Ошибка при отправке данных.")
+                stop_event.set()
                 break
 
 def main():
