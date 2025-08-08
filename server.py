@@ -51,16 +51,16 @@ def handle_client(conn, addr):
         client_names[conn] = name
         clients.append(conn)
 
-        broadcast(f"[{name}] присоединился к чату.\n".encode(), conn)
+        broadcast(f"[{name}] присоединился к чату".encode(), conn)
 
         while True:
             message = conn.recv(1024)
             if not message:
                 break
-            text = f"{message.decode().strip()}\n"
+            text = message.decode().strip()
             with open(log_file, "a", encoding="utf-8") as f:
-                f.write(text)
-            broadcast(text.encode(), conn)
+                f.write(text + "\n")  # в лог пишем с переносом
+            broadcast(text.encode(), conn)  # клиент сам отрисует перенос
 
     except Exception as e:
         print(f"Ошибка при работе с клиентом: {e}")
@@ -68,7 +68,7 @@ def handle_client(conn, addr):
         if conn in clients:
             clients.remove(conn)
             left_name = client_names.get(conn, "Неизвестный")
-            broadcast(f"[{left_name}] покинул чат.\n".encode(), conn)
+            broadcast(f"[{left_name}] покинул чат".encode(), conn)
             del client_names[conn]
         conn.close()
 

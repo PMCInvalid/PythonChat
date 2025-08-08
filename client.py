@@ -1,5 +1,6 @@
 import socket
 from prompt_toolkit import PromptSession
+from prompt_toolkit import print_formatted_text
 from prompt_toolkit.patch_stdout import patch_stdout
 import threading
 import sys
@@ -14,7 +15,7 @@ def receive_messages(sock):
             if not message:
                 print("Соединение с сервером потеряно.")
                 break
-            print(f"\n{message}")
+            print_formatted_text(message.rstrip())
         except:
             print("\nОшибка при получении данных.")
             break
