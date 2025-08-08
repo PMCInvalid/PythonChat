@@ -20,20 +20,16 @@ def receive_messages(sock):
             break
 
 def send_messages(sock, username):
-    while True:
-        try:
-            message = input()
-            formatted = f"[{username}]: {message}"
-            sock.sendall(formatted.encode())
-
-            # Стереть строку ввода (только визуально) и вывести красиво
-            sys.stdout.write('\x1b[1A')  # Поднимаемся на строку вверх
-            sys.stdout.write('\x1b[2K')  # Очищаем строку
-            print(formatted)
-
-        except:
-            print("Ошибка при отправке данных.")
-            break
+    session = PromptSession()
+    with patch_stdout():
+        while True:
+            try:
+                message = session.prompt(f"[{username}]: ")
+                formatted = f"[{username}]: {message}"
+                sock.sendall(formatted.encode())
+            except:
+                print("\nОшибка при отправке данных.")
+                break
 
 def main():
     HOST = input("\nВведите IP-адрес сервера: ").strip()
