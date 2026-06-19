@@ -3,22 +3,19 @@ import threading
 import sys
 import time
 import os
-from tqdm import tqdm
 import glob
 
-# Настройки сервера
 HOST = '127.0.0.1'
 PORT = 5524
 
+
 clients = []
 client_names = {}
-server_password = None
+server_password = "5524"
 log_file = None
 
-# Папка для логов
 log_dir = os.path.join(os.path.dirname(__file__), 'chatlogs')
 
-# Создаём папку, если её нет
 os.makedirs(log_dir, exist_ok=True)
 
 def get_next_log_filename():
@@ -29,7 +26,9 @@ def get_next_log_filename():
 
 def handle_client(conn, addr):
     global log_file
-    print(f"[+] Подключение от: {addr}")
+
+    with open(log_file, "w", encoding="utf-8") as f:
+        f.write("[+] Подключение\n")
 
     try:
         conn.sendall("Введите пароль: ".encode())
@@ -57,10 +56,15 @@ def handle_client(conn, addr):
             message = conn.recv(1024)
             if not message:
                 break
+            
+            sender_name = client_names.get(conn, "Неизвестный")
             text = message.decode().strip()
+            formatted = f"[{sender_name}]: {text}"
+
             with open(log_file, "a", encoding="utf-8") as f:
-                f.write(text + "\n")  # в лог пишем с переносом
-            broadcast(text.encode(), conn)  # клиент сам отрисует перенос
+                f.write(formatted + "\n")
+
+            broadcast(formatted.encode(), conn)
 
     except Exception as e:
         print(f"Ошибка при работе с клиентом: {e}")
@@ -93,25 +97,11 @@ def start_server():
 
 def main():
     global server_password, log_file
-    server_password = input("Установите пароль для подключения клиентов: ").strip()
 
-    if not server_password:
-        print("Пароль не может быть пустым. Завершение.")
-        time.sleep(2)
-        return
-
-    os.system('cls')
-    print("Пароль установлен. Инициализация сервера...")
-
-    for _ in tqdm(range(100), desc="Запуск сервера", ncols=70):
-        time.sleep(0.02)
-
-    # Подготовка файла лога
     log_file = get_next_log_filename()
     with open(log_file, "w", encoding="utf-8") as f:
         f.write("=== Новый чат начат ===\n")
 
-    # Запуск сервера в отдельном потоке
     threading.Thread(target=start_server, daemon=True).start()
 
     os.system('cls')
@@ -119,7 +109,6 @@ def main():
     print(f"IP-адрес сервера: {HOST}")
     print(f"Порт: {PORT}")
     print(f"Лог-файл: {log_file}")
-    print("Ожидание клиентов...\n")
 
     try:
         while True:

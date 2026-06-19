@@ -45,7 +45,7 @@ def main():
     HOST = input("\nВведите IP-адрес сервера: ").strip()
     PORT = int(input("Введите порт сервера: ").strip())
 
-    os.system('cls')  # Очистка экрана
+    os.system('cls') 
     print("Подключение к серверу...")
 
     for _ in tqdm(range(100), desc="Подключение", ncols=70):
@@ -59,13 +59,11 @@ def main():
         print("Не удалось подключиться к серверу.")
         sys.exit()
 
-    # === Получение приглашения для ввода пароля ===
     password_prompt = client_socket.recv(1024).decode()
     print(password_prompt, end='')
     password = input()
     client_socket.sendall(password.encode())
 
-    # === Получение ответа и запроса имени ===
     response = client_socket.recv(1024).decode()
     print(response, end='')
 
@@ -79,7 +77,6 @@ def main():
 
     os.system('cls')
 
-    # === Запуск потоков ===
     threading.Thread(target=receive_messages, args=(client_socket,), daemon=True).start()
     send_messages(client_socket, name)
 
